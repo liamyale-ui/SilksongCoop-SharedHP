@@ -59,15 +59,28 @@ internal static class ConfigManager {
     /// </summary>
     /// <param name="serverSettings">An instance of <see cref="ServerSettings"/>.</param>
     /// <returns>True if the settings existed, false otherwise.</returns>
-    public static bool LoadServerSettings(out ServerSettings? serverSettings) =>
-        LoadSettings(out serverSettings, ServerSettingsFileName);
+    public static bool LoadServerSettings(out ServerSettings? serverSettings) {
+        var exists = LoadSettings(out serverSettings, ServerSettingsFileName);
+        var path = Path.Combine(FileUtil.GetCurrentPath(), ServerSettingsFileName);
+        if (File.Exists(path)) {
+            var root = Newtonsoft.Json.Linq.JObject.Parse(File.ReadAllText(path));
+            SharedHealth = root["SharedHealth"]?.ToObject<SharedHealthOptions>() ?? new();
+            if (!SharedHealth.IsValid()) throw new InvalidDataException("Invalid SharedHealth configuration");
+        } else SharedHealth = new();
+        return exists;
+    }
+
+    internal static SharedHealthOptions SharedHealth { get; private set; } = new();
 
     /// <summary>
     /// Save the server settings to the default location.
     /// </summary>
     /// <param name="serverSettings">The <see cref="ServerSettings"/> to save.</param>
-    public static void SaveServerSettings(ServerSettings serverSettings) =>
-        SaveSettings(serverSettings, ServerSettingsFileName);
+    public static void SaveServerSettings(ServerSettings serverSettings) {
+        var root = Newtonsoft.Json.Linq.JObject.FromObject(serverSettings);
+        root["SharedHealth"] = Newtonsoft.Json.Linq.JObject.FromObject(SharedHealth);
+        SaveSettings(root, ServerSettingsFileName);
+    }
 
     /// <summary>
     /// Load the console settings from the default location.

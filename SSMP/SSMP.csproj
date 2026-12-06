@@ -9,7 +9,7 @@
 
     <PropertyGroup>
         <TargetFramework>netstandard2.1</TargetFramework>
-        <LangVersion>latest</LangVersion>
+        <LangVersion>preview</LangVersion>
         <Nullable>enable</Nullable>
         <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
         <!-- CI environment variable is automatically set by GitHub actions -->
@@ -39,6 +39,7 @@
 
     <ItemGroup>
         <InternalsVisibleTo Include="SSMPServer"/>
+        <InternalsVisibleTo Include="SSMP.Tests"/>
     </ItemGroup>
 
     <ItemGroup>

@@ -88,6 +88,7 @@ public class Launcher {
         var netServer = new NetServer(packetManager);
 
         var serverManager = new ConsoleServerManager(netServer, packetManager, serverSettings, consoleLogger);
+        serverManager.HealthOptions = ConfigManager.SharedHealth;
         serverManager.Initialize();
         serverManager.Start(
             consoleSettings.Port, 

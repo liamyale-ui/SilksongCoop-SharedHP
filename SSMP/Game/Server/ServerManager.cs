@@ -31,6 +31,11 @@ namespace SSMP.Game.Server;
 /// each player, to prevent sending redundant traffic.
 /// </summary>
 internal abstract class ServerManager : IServerManager {
+    // Pure server model only. No packet handlers are registered until lot 2.
+    internal SharedHealthOptions HealthOptions { private get; set; } = new();
+    internal SharedHealth.EncounterAuthority CreateHealthEncounter(bool boss, int damage, int members, params int[] phases) =>
+        new(HealthOptions, boss, damage, members, phases);
+
     #region Internal server manager variables and properties
 
     /// <summary>
