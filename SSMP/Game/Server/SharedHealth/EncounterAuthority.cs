@@ -52,11 +52,13 @@ internal sealed class EncounterAuthority {
     public SharedHealthSnapshot Snapshot(int member) {
         lock(gate) return new SharedHealthSnapshot(Id,member,phase,(int)((remaining[member]*max+units-1)/units),max,revision,defeated);
     }
-    public bool Hit(Guid sender,SharedHealthEnvelope hit) {
+    public bool Hit(Guid sender,SharedHealthEnvelope hit) => Hit(sender,hit,damage);
+    internal bool Hit(Guid sender,SharedHealthEnvelope hit,int effectiveDamage) {
+        if(effectiveDamage<1 || effectiveDamage>4096) return false;
         lock(gate) {
             int i=hit.Member;
             if(defeated || hit.Encounter!=Id || hit.Phase!=phase || (uint)i>=(uint)remaining.Length || remaining[i].IsZero || !ready.Contains(sender) || !sessions[sender].Accept(hit.Sequence)) return false;
-            remaining[i]=BigInteger.Max(BigInteger.Zero,remaining[i]-units/max*damage);
+            remaining[i]=BigInteger.Max(BigInteger.Zero,remaining[i]-units/max*effectiveDamage);
             if(remaining[i].IsZero) {
                 if(phase<phaseHp.Length) {
                     phase++; SetPhaseScale();

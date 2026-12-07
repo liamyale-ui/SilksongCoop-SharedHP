@@ -89,6 +89,7 @@ public class Launcher {
 
         var serverManager = new ConsoleServerManager(netServer, packetManager, serverSettings, consoleLogger);
         serverManager.HealthOptions = ConfigManager.SharedHealth;
+        if(ConfigManager.SharedHealth.Enabled) SSMP.Api.Server.ServerAddon.RegisterAddon(new SSMP.Game.SharedHealth.SharedHealthServerAddon(ConfigManager.SharedHealth));
         serverManager.Initialize();
         serverManager.Start(
             consoleSettings.Port, 

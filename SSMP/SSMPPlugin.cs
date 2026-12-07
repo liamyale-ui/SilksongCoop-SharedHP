@@ -25,7 +25,16 @@ public partial class SSMPPlugin : BaseUnityPlugin {
         CustomHooks.Initialize();
     }
 
+    private TutorialHealthTrace? _tutorialTrace;
+
+    private Game.Client.SharedHealth.HealthClientAddon? _sharedHealth;
+    private void OnDestroy() { _sharedHealth?.Dispose(); _tutorialTrace?.Dispose(); }
+
     private void Awake() {
+        if (Config.Bind("Diagnostics", "TraceTut01Health", false, "Temporary read-only Tut_01 health trace").Value) {
+            _tutorialTrace = new TutorialHealthTrace(base.Logger);
+            _tutorialTrace.Install();
+        }
         Logging.Logger.Info($"Plugin {Name} ({Id}) has loaded!");
 
         // Register the event to initialize SSMP once we enter the main menu.
@@ -43,6 +52,10 @@ public partial class SSMPPlugin : BaseUnityPlugin {
         // Add the MonoBehaviourUtil to the game object associated with this plugin
         gameObject.AddComponent<MonoBehaviourUtil>();
 
+        if (Config.Bind("Multiplayer", "SharedHealth", false, "Enable SharedHP addon for compatible dedicated servers").Value) {
+            _sharedHealth = new Game.Client.SharedHealth.HealthClientAddon();
+            Api.Client.ClientAddon.RegisterAddon(_sharedHealth);
+        }
         _gameManager = new Game.GameManager();
         _gameManager.Initialize();
     }
