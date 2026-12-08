@@ -421,3 +421,15 @@ InitTestScene*.unity
 */lib/
 */Lib/
 LocalBuildProperties.props
+
+# Publicación: excluir artefactos y material local
+bin/
+obj/
+dist/
+installer/build/
+installer/test_target/
+installer/AUDITORIA_INSTALADOR.md
+*.pem
+*.cer
+*.key
+*.log
