@@ -320,10 +320,17 @@ public static class EventHooks {
             OnHeroControllerUpdate
         );
 
-        _heroControllerDieHook = new Hook(
-            typeof(HeroController).GetMethod(nameof(HeroController.Die), BindingFlags),
-            OnHeroControllerDie
-        );
+        // The DLC's HeroController.DeathTypes is private. Close the delegate over
+        // the actual enum rather than substituting its integer representation.
+        var deathType = typeof(HeroController).GetNestedType("DeathTypes", System.Reflection.BindingFlags.NonPublic)
+            ?? throw new MissingMemberException("HeroController.DeathTypes");
+        var die = typeof(HeroController).GetMethod(nameof(HeroController.Die), BindingFlags, null,
+            new[] { typeof(bool), deathType }, null) ?? throw new MissingMethodException("HeroController.Die");
+        var callback = typeof(EventHooks).GetMethod(nameof(OnHeroControllerDie),
+            System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic)!.MakeGenericMethod(deathType);
+        var origType = typeof(Func<,,,>).MakeGenericType(typeof(HeroController), typeof(bool), deathType, typeof(IEnumerator));
+        var hookType = typeof(Func<,,,,>).MakeGenericType(origType, typeof(HeroController), typeof(bool), deathType, typeof(IEnumerator));
+        _heroControllerDieHook = new Hook(die, callback.CreateDelegate(hookType));
 
         _heroControllerUseLavaBellHook = new Hook(
             typeof(HeroController).GetMethod(nameof(HeroController.UseLavaBell), BindingFlags),
@@ -497,15 +504,15 @@ public static class EventHooks {
         HeroControllerUpdate?.Invoke(self);
     }
 
-    private static IEnumerator OnHeroControllerDie(
-        Func<HeroController, bool, bool, IEnumerator> orig,
+    private static IEnumerator OnHeroControllerDie<TDeath>(
+        Func<HeroController, bool, TDeath, IEnumerator> orig,
         HeroController self,
         bool nonLethal,
-        bool frostDeath
-        ) {
-        HeroControllerDie?.Invoke(nonLethal, frostDeath);
+        TDeath deathType
+        ) where TDeath : struct, Enum {
+        HeroControllerDie?.Invoke(nonLethal, deathType.Equals(Enum.Parse<TDeath>("Frost")));
 
-        return orig(self, nonLethal, frostDeath);
+        return orig(self, nonLethal, deathType);
     }
 
     private static void OnUseLavaBell(Action<HeroController> orig, HeroController self) {

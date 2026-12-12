@@ -15,6 +15,16 @@ namespace SSMP.Animation.Effects;
 /// Abstract base class for the animation effect of nail slashes.
 /// </summary>
 internal abstract class SlashBase : ParryableEffect {
+    // The pinned pre-DLC reference assembly does not expose these DLC members.
+    private static class DlcImbuement {
+        internal static readonly Func<HeroNailImbuement, bool, NailElements> GetCurrentElement =
+            (Func<HeroNailImbuement, bool, NailElements>)typeof(HeroNailImbuement)
+                .GetMethod("GetCurrentElement", new[] { typeof(bool) })!
+                .CreateDelegate(typeof(Func<HeroNailImbuement, bool, NailElements>));
+        internal static readonly NailElements FireSalt = Enum.Parse<NailElements>("FireSalt");
+        internal static readonly NailElements PoisonSalt = Enum.Parse<NailElements>("PoisonSalt");
+    }
+
     /// <inheritdoc/>
     public abstract override void Play(GameObject playerObject, CrestType crestType, byte[]? effectInfo);
 
@@ -34,10 +44,10 @@ internal abstract class SlashBase : ParryableEffect {
             slashEffects.Add(SlashEffect.BeastRageMode);
         }
 
-        var currentElement = HeroController.instance.NailImbuement.CurrentElement;
-        if (currentElement == NailElements.Fire) {
+        var currentElement = DlcImbuement.GetCurrentElement(HeroController.instance.NailImbuement, false);
+        if (currentElement == NailElements.Fire || currentElement == DlcImbuement.FireSalt) {
             slashEffects.Add(SlashEffect.Flintslate);
-        } else if (currentElement == NailElements.Poison) {
+        } else if (currentElement == NailElements.Poison || currentElement == DlcImbuement.PoisonSalt) {
             slashEffects.Add(SlashEffect.FlintslatePollip);
         }
 
