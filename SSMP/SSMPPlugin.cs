@@ -28,9 +28,15 @@ public partial class SSMPPlugin : BaseUnityPlugin {
     private TutorialHealthTrace? _tutorialTrace;
 
     private Game.Client.SharedHealth.HealthClientAddon? _sharedHealth;
-    private void OnDestroy() { _sharedHealth?.Dispose(); _tutorialTrace?.Dispose(); }
+    private void OnDestroy() { HornetDamageCap.Remove(); _sharedHealth?.Dispose(); _tutorialTrace?.Dispose(); }
 
     private void Awake() {
+        try {
+            HornetDamageCap.Install(Config.Bind("Gameplay", "CapDamageToOneMask", true,
+                "Limit incoming HeroController.TakeDamage hits to one mask."));
+        } catch (System.Exception e) {
+            base.Logger.LogError("Could not install Hornet damage cap: " + e);
+        }
         if (Config.Bind("Diagnostics", "TraceTut01Health", false, "Temporary read-only Tut_01 health trace").Value) {
             _tutorialTrace = new TutorialHealthTrace(base.Logger);
             _tutorialTrace.Install();

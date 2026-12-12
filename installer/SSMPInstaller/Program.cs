@@ -6,7 +6,7 @@ using System.Text.RegularExpressions;
 
 internal static class Program {
     const string Game = "Hollow Knight Silksong";
-    const string Digest = "40cae4a8d308175846cf52748d2c8b8580659169564a0c2622dc3fde04d9f0ae";
+    const string Digest = "790c197bdc567803414a8e293b4aaf3ff470d8a5c8d911e23d2b7b134e87b6c9";
     static int Main(string[] args) {
         try {
             if (args.Length > 1) throw new ArgumentException("Uso: instalador [carpeta del juego]");
