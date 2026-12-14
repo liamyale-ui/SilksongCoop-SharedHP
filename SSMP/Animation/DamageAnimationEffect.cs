@@ -98,16 +98,11 @@ internal abstract class DamageAnimationEffect : AnimationEffect {
         // knocking back the local player when a remote player hits them
         target.AddComponentIfNotPresent<RemoteAttackComponent>();
 
-        // Add if we want to disable enemy damage
-        //if (!ServerSettings.AllowDamageEnemies) {
-        //    target.DestroyComponent<DamageEnemies>();
-        //}
-
-        if (target.TryGetComponent<DamageEnemies>(out var damageEnemies)) {
-            damageEnemies.doesNotTink = true;
-            damageEnemies.doesNotTinkThroughWalls = true;
-            damageEnemies.doesNotParry = true;
-            damageEnemies.silkGeneration = HitSilkGeneration.None;
+        // A remote render is never a second local PvE hit. Disable immediately;
+        // Unity defers Destroy until the end of the frame. Keep PvP DamageHero.
+        foreach (var enemyDamage in target.GetComponentsInChildren<DamageEnemies>(true)) {
+            enemyDamage.enabled = false;
+            Object.Destroy(enemyDamage);
         }
     }
 }

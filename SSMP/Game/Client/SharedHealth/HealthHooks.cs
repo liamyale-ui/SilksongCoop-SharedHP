@@ -29,6 +29,12 @@ internal sealed class HealthHooks : IDisposable {
     public void Install() {
         try {
             foreach(var method in typeof(HealthManager).GetMethods(Flags)) {
+                if(method.Name is "OnEnable" or "OnDisable") {
+                    bool enabled=method.Name=="OnEnable";
+                    provenance.Add(new Hook(method,(Action<Action<HealthManager>,HealthManager>)((orig,hm)=>{
+                        orig(hm); if(enabled)client.Activated(hm); else client.Deactivated(hm);
+                    })));
+                }
                 if(method.Name is "TakeDamage" or "ApplyExtraDamage") {
                     bool hasSource=method.GetParameters()[0].ParameterType==typeof(HitInstance);
                     if(hasSource)provenance.Add(new Hook(method,(HitWrapper)WithOrigin));
@@ -54,7 +60,7 @@ internal sealed class HealthHooks : IDisposable {
             hooks.Add(new ILHook(typeof(SetHP).GetMethod(nameof(SetHP.OnEnter),Flags)!,il=>{
                 var c=new ILCursor(il);
                 if(!c.TryGotoNext(MoveType.Before,i=>Store(i,"hp"))) throw new InvalidOperationException("Missing SetHP.hp store");
-                c.Remove();c.EmitDelegate<Action<HealthManager,int>>((hm,value)=>{if(!client.Reconcile(hm))hm.hp=value;});
+                c.Remove();c.EmitDelegate<Action<HealthManager,int>>((hm,value)=>{if(!client.Reconcile(hm,value))hm.hp=value;});
                 if(!c.TryGotoNext(MoveType.Before,i=>Store(i,"isDead")))throw new InvalidOperationException("Missing SetHP.isDead store");
                 c.Remove();c.EmitDelegate<Action<HealthManager,bool>>((hm,value)=>{if(!client.Reconcile(hm))hm.SetIsDead(value);});
             }));
